@@ -16,13 +16,18 @@ export const Home: React.FC<HomeProps> = ({ products, onProductClick, onNavigate
   return (
     <div className="flex flex-col w-full">
       <Hero onShopNow={onNavigateCatalog} />
-      
+
+      {/* Section Header - Enhanced with animation */}
       <div className="border-b border-black py-8 flex items-center justify-center bg-white sticky top-16 z-30">
-        <h2 className="text-sm font-bold uppercase tracking-[0.2em]">Latest Collection</h2>
+        <div className="flex items-center gap-4">
+          <div className="w-8 h-[1px] bg-gray-300"></div>
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.3em]">Latest Collection</h2>
+          <div className="w-8 h-[1px] bg-gray-300"></div>
+        </div>
       </div>
 
       <Grid products={products} onProductClick={onProductClick} />
-      
+
       <Newsletter />
       <Footer onNavigate={onNavigate} />
     </div>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Menu, User, Search, ShoppingCart } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, User, Search, ShoppingBag } from 'lucide-react';
 
 interface HeaderProps {
   onOpenCart: () => void;
@@ -10,58 +10,107 @@ interface HeaderProps {
   onGoHome: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ 
-  onOpenCart, 
-  onOpenMenu, 
-  onOpenSearch, 
+export const Header: React.FC<HeaderProps> = ({
+  onOpenCart,
+  onOpenMenu,
+  onOpenSearch,
   onOpenAuth,
-  cartCount, 
-  onGoHome 
+  cartCount,
+  onGoHome
 }) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-black">
+    <header
+      className={`sticky top-0 z-40 border-b border-black transition-all duration-500 ease-out ${isScrolled
+          ? 'bg-white/90 backdrop-blur-xl shadow-sm'
+          : 'bg-white'
+        }`}
+    >
       <div className="flex justify-between items-center h-16 px-6">
-        {/* Left: Hamburger */}
-        <button 
+        {/* Left: Hamburger with hover effect */}
+        <button
           onClick={onOpenMenu}
-          className="p-2 -ml-2 hover:opacity-60 transition-opacity"
+          className="p-2 -ml-2 group relative"
+          aria-label="Open menu"
         >
-          <Menu className="w-6 h-6 stroke-black" strokeWidth={2} />
+          <Menu
+            className="w-6 h-6 stroke-black transition-transform duration-300 group-hover:scale-110"
+            strokeWidth={1.5}
+          />
+          {/* Hover ring */}
+          <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
         </button>
 
-        {/* Center: Logo */}
+        {/* Center: Logo with enhanced styling */}
         <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-          <div 
+          <button
             onClick={onGoHome}
-            className="border border-black rounded-[50%] px-6 py-1 cursor-pointer hover:bg-black hover:text-white transition-colors duration-300"
+            className="group relative border border-black rounded-full px-7 py-1.5 cursor-pointer overflow-hidden"
           >
-            <span className="font-serif italic font-bold text-xl tracking-tight">Keep</span>
-          </div>
+            {/* Background fill animation */}
+            <span className="absolute inset-0 bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out origin-left"></span>
+
+            {/* Logo text */}
+            <span className="relative font-display italic font-bold text-xl tracking-tight group-hover:text-white transition-colors duration-300">
+              Keep
+            </span>
+          </button>
         </div>
 
-        {/* Right: Icons */}
-        <div className="flex items-center space-x-6">
-          <button 
+        {/* Right: Icons with enhanced interactions */}
+        <div className="flex items-center gap-1">
+          {/* User Icon */}
+          <button
             onClick={onOpenAuth}
-            className="hover:opacity-60 transition-opacity"
+            className="p-3 group relative"
+            aria-label="Account"
           >
-            <User className="w-5 h-5 stroke-black" strokeWidth={2} />
+            <User
+              className="w-5 h-5 stroke-black transition-all duration-300 group-hover:scale-110"
+              strokeWidth={1.5}
+            />
+            <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
           </button>
-          <button 
+
+          {/* Search Icon */}
+          <button
             onClick={onOpenSearch}
-            className="hover:opacity-60 transition-opacity"
+            className="p-3 group relative"
+            aria-label="Search"
           >
-            <Search className="w-5 h-5 stroke-black" strokeWidth={2} />
+            <Search
+              className="w-5 h-5 stroke-black transition-all duration-300 group-hover:scale-110"
+              strokeWidth={1.5}
+            />
+            <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
           </button>
-          <button 
+
+          {/* Cart Icon with count badge */}
+          <button
             onClick={onOpenCart}
-            className="relative hover:opacity-60 transition-opacity"
+            className="p-3 group relative"
+            aria-label={`Cart with ${cartCount} items`}
           >
-            <ShoppingCart className="w-5 h-5 stroke-black" strokeWidth={2} />
+            <ShoppingBag
+              className="w-5 h-5 stroke-black transition-all duration-300 group-hover:scale-110"
+              strokeWidth={1.5}
+            />
+            <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
+
+            {/* Cart count badge */}
             {cartCount > 0 && (
-              <div className="absolute -top-2 -right-2 bg-black text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
-                {cartCount}
-              </div>
+              <span className="absolute -top-0.5 -right-0.5 bg-black text-white text-[9px] font-bold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center animate-bounce-in">
+                {cartCount > 9 ? '9+' : cartCount}
+              </span>
             )}
           </button>
         </div>

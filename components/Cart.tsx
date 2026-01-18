@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Plus, Minus } from 'lucide-react';
+import { X, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react';
 import { CartItem } from '../types';
 
 interface CartProps {
@@ -10,12 +10,12 @@ interface CartProps {
   onRemoveItem: (id: number) => void;
 }
 
-export const Cart: React.FC<CartProps> = ({ 
-  isOpen, 
-  onClose, 
-  items, 
-  onUpdateQuantity, 
-  onRemoveItem 
+export const Cart: React.FC<CartProps> = ({
+  isOpen,
+  onClose,
+  items,
+  onUpdateQuantity,
+  onRemoveItem
 }) => {
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const FREE_SHIPPING_THRESHOLD = 250;
@@ -24,86 +24,128 @@ export const Cart: React.FC<CartProps> = ({
 
   return (
     <>
-      {/* Backdrop */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-50 transition-opacity"
-          onClick={onClose}
-        />
-      )}
+      {/* Backdrop with blur */}
+      <div
+        className={`fixed inset-0 overlay-backdrop z-50 transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        onClick={onClose}
+      />
 
       {/* Slide-over Panel */}
-      <div className={`fixed top-0 right-0 h-full w-full md:w-[450px] bg-white z-[60] transform transition-transform duration-300 ease-in-out border-l border-black flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-        
+      <div
+        className={`fixed top-0 right-0 h-full w-full md:w-[460px] bg-white z-[60] border-l border-black flex flex-col transition-transform duration-500 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+      >
+
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-black">
-          <h2 className="text-xl font-bold tracking-widest uppercase">Cart</h2>
-          <button onClick={onClose} className="hover:rotate-90 transition-transform duration-300">
-            <X className="w-6 h-6" />
+          <div className="flex items-center gap-3">
+            <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
+            <h2 className="text-lg font-bold tracking-[0.1em] uppercase">Your Bag</h2>
+            <span className="text-sm text-gray-400">({items.length})</span>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors"
+          >
+            <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Free Shipping Bar */}
-        <div className="p-6 bg-gray-50 border-b border-black">
-          <p className="text-xs text-center mb-3 uppercase tracking-wider font-medium">
-            {remaining > 0 
-              ? <span>You are <span className="font-bold">${remaining.toFixed(2)}</span> away from free shipping</span>
-              : <span className="font-bold text-green-600">You've unlocked free shipping!</span>
-            }
-          </p>
-          <div className="w-full h-2 bg-gray-200 overflow-hidden">
-            <div 
-              className="h-full bg-black transition-all duration-500 ease-out"
+        <div className="p-5 bg-[#FAFAF8] border-b border-black">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[11px] uppercase tracking-wider font-medium">
+              {remaining > 0
+                ? <>Add <span className="font-bold">${remaining.toFixed(0)}</span> for free shipping</>
+                : <span className="text-green-600 font-bold">Free shipping unlocked!</span>
+              }
+            </p>
+            {remaining > 0 && (
+              <span className="text-[10px] text-gray-400">${subtotal.toFixed(0)} / ${FREE_SHIPPING_THRESHOLD}</span>
+            )}
+          </div>
+          <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-700 ease-out ${progress >= 100 ? 'bg-green-500' : 'bg-black'
+                }`}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
         {/* Items List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
           {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center space-y-4">
-              <p className="text-gray-400 font-medium">Your cart is empty.</p>
-              <button onClick={onClose} className="text-xs font-bold uppercase underline">Start Shopping</button>
+            <div className="h-full flex flex-col items-center justify-center space-y-6 py-12">
+              <div className="w-20 h-20 border border-gray-200 rounded-full flex items-center justify-center">
+                <ShoppingBag className="w-8 h-8 text-gray-300" strokeWidth={1} />
+              </div>
+              <div className="text-center">
+                <p className="text-gray-600 font-medium mb-2">Your bag is empty</p>
+                <p className="text-sm text-gray-400">Add items to get started</p>
+              </div>
+              <button
+                onClick={onClose}
+                className="text-xs font-bold uppercase tracking-[0.15em] border-b border-black pb-1 hover:opacity-60 transition-opacity"
+              >
+                Continue Shopping
+              </button>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className="flex gap-4 animate-fade-in">
+            items.map((item, index) => (
+              <div
+                key={item.id}
+                className="flex gap-5 pb-6 border-b border-gray-100 last:border-0"
+                style={{
+                  animation: 'fadeInUp 0.5s ease-out forwards',
+                  animationDelay: `${index * 100}ms`
+                }}
+              >
                 {/* Image */}
-                <div className="w-24 h-32 border border-gray-200 bg-gray-50 flex-shrink-0">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                <div className="w-24 h-28 bg-gray-50 border border-gray-100 flex-shrink-0 overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                
+
                 {/* Details */}
-                <div className="flex-1 flex flex-col justify-between py-1">
+                <div className="flex-1 flex flex-col justify-between py-0.5">
                   <div>
-                    <div className="flex justify-between items-start">
-                      <h3 className="font-bold text-sm text-black">{item.name}</h3>
-                      <button 
-                        onClick={() => onRemoveItem(item.id)}
-                        className="text-xs text-gray-400 underline hover:text-black"
+                    <div className="flex justify-between items-start gap-2">
+                      <h3 className="font-bold text-sm text-black leading-tight">{item.name}</h3>
+                      <span className="text-sm font-bold">${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">${item.price.toFixed(2)} each</p>
+                  </div>
+
+                  {/* Bottom row: Quantity + Remove */}
+                  <div className="flex items-center justify-between mt-3">
+                    {/* Quantity Control */}
+                    <div className="flex items-center border border-gray-200">
+                      <button
+                        onClick={() => onUpdateQuantity(item.id, -1)}
+                        className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-30"
+                        disabled={item.quantity <= 1}
                       >
-                        Remove
+                        <Minus className="w-3 h-3" strokeWidth={2} />
+                      </button>
+                      <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
+                      <button
+                        onClick={() => onUpdateQuantity(item.id, 1)}
+                        className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 transition-colors"
+                      >
+                        <Plus className="w-3 h-3" strokeWidth={2} />
                       </button>
                     </div>
-                    <p className="text-sm text-gray-600 mt-1">${item.price.toFixed(2)}</p>
-                  </div>
-                  
-                  {/* Quantity Control */}
-                  <div className="flex items-center gap-4 mt-4">
-                    <button 
-                      onClick={() => onUpdateQuantity(item.id, -1)}
-                      className="w-8 h-8 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
-                      disabled={item.quantity <= 1}
+
+                    <button
+                      onClick={() => onRemoveItem(item.id)}
+                      className="text-[10px] text-gray-400 uppercase tracking-wider hover:text-black transition-colors"
                     >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="text-sm font-medium w-4 text-center">{item.quantity}</span>
-                    <button 
-                      onClick={() => onUpdateQuantity(item.id, 1)}
-                      className="w-8 h-8 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
-                    >
-                      <Plus className="w-3 h-3" />
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -113,16 +155,29 @@ export const Cart: React.FC<CartProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-black p-6 bg-white">
-          <div className="flex justify-between items-center mb-6">
-            <span className="text-xs font-bold tracking-widest uppercase text-gray-500">Subtotal</span>
-            <span className="text-xl font-bold">${subtotal.toFixed(2)}</span>
-          </div>
-          <button className="w-full h-14 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:opacity-80 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
-            Checkout
-          </button>
-        </div>
+        {items.length > 0 && (
+          <div className="border-t border-black p-6 bg-white space-y-4">
+            {/* Subtotal */}
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-bold tracking-[0.15em] uppercase text-gray-500">Subtotal</span>
+              <span className="text-2xl font-bold">${subtotal.toFixed(2)}</span>
+            </div>
 
+            <p className="text-[10px] text-gray-400 text-center">
+              Shipping and taxes calculated at checkout
+            </p>
+
+            {/* Checkout Button */}
+            <button className="group w-full h-14 bg-black text-white flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] btn-magnetic overflow-hidden relative">
+              <span className="absolute inset-0 bg-gradient-to-r from-gray-900 to-black"></span>
+              <span className="absolute inset-0 bg-white opacity-0 group-hover:opacity-5 transition-opacity duration-300"></span>
+              <span className="relative flex items-center gap-3">
+                Checkout
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

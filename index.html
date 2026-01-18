@@ -5,28 +5,502 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Keep Store</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Premium Typography: Instrument Serif (Display) + Space Grotesk (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-      body {
-        font-family: 'Inter', sans-serif;
-        cursor: default;
+      /* ═══════════════════════════════════════════════════════════════════
+         KEEP STORE — NEO-EDITORIAL LUXURY DESIGN SYSTEM
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      :root {
+        /* Typography */
+        --font-display: 'Instrument Serif', Georgia, serif;
+        --font-body: 'Space Grotesk', system-ui, sans-serif;
+        
+        /* Colors */
+        --color-black: #0a0a0a;
+        --color-white: #ffffff;
+        --color-cream: #F8F6F3;
+        --color-gray-100: #f5f5f5;
+        --color-gray-200: #e5e5e5;
+        --color-gray-400: #a3a3a3;
+        --color-gray-600: #525252;
+        --color-accent: #E85A1C;
+        
+        /* Spacing */
+        --space-unit: 8px;
+        
+        /* Transitions */
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-in-out-circ: cubic-bezier(0.85, 0, 0.15, 1);
+        
+        /* Durations */
+        --duration-fast: 200ms;
+        --duration-normal: 400ms;
+        --duration-slow: 800ms;
+        --duration-slower: 1200ms;
       }
-      /* Custom Marquee Animation */
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         BASE STYLES
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      * {
+        box-sizing: border-box;
+      }
+      
+      html {
+        scroll-behavior: smooth;
+      }
+      
+      body {
+        font-family: var(--font-body);
+        background-color: var(--color-white);
+        color: var(--color-black);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+      
+      /* Display Font Class */
+      .font-display {
+        font-family: var(--font-display);
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         GRAIN TEXTURE OVERLAY
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         CUSTOM CURSOR
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .cursor-magnetic {
+        cursor: none;
+      }
+      
+      .cursor-pointer-custom {
+        cursor: pointer;
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         ANIMATION KEYFRAMES
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      /* Fade In Up - Hero elements, content reveals */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      /* Fade In - General reveals */
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      
+      /* Slide In From Left - Images */
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-60px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      /* Slide In From Right */
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(60px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      /* Scale Reveal - Cards, images */
+      @keyframes scaleReveal {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      
+      /* Clip Reveal - Dramatic image reveals */
+      @keyframes clipReveal {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      
+      /* Clip Reveal Vertical */
+      @keyframes clipRevealVertical {
+        from {
+          clip-path: inset(100% 0 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      
+      /* Character Reveal - Text animations */
+      @keyframes charReveal {
+        from {
+          opacity: 0;
+          transform: translateY(100%);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      /* Marquee */
       @keyframes marquee {
         0% { transform: translateX(0); }
         100% { transform: translateX(-50%); }
       }
-      .animate-marquee {
-        animation: marquee 20s linear infinite;
+      
+      /* Pulse Glow - CTAs, accents */
+      @keyframes pulseGlow {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(232, 90, 28, 0);
+        }
+        50% {
+          box-shadow: 0 0 20px 4px rgba(232, 90, 28, 0.3);
+        }
       }
       
-      /* Hide scrollbar for clean look */
+      /* Float - Subtle hover state */
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      
+      /* Shimmer - Loading states, highlights */
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      
+      /* Bounce In - Toast, notifications */
+      @keyframes bounceIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.8) translateY(20px);
+        }
+        50% {
+          transform: scale(1.02) translateY(-4px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      
+      /* Slide Overlay - Cart, menu panels */
+      @keyframes slideOverlay {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+      
+      /* Line Draw - Underlines, borders */
+      @keyframes lineDraw {
+        from { width: 0; }
+        to { width: 100%; }
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         ANIMATION UTILITY CLASSES
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .animate-fade-in-up {
+        animation: fadeInUp var(--duration-slow) var(--ease-out-expo) forwards;
+        opacity: 0;
+      }
+      
+      .animate-fade-in {
+        animation: fadeIn var(--duration-normal) var(--ease-out-expo) forwards;
+        opacity: 0;
+      }
+      
+      .animate-slide-left {
+        animation: slideInLeft var(--duration-slower) var(--ease-out-expo) forwards;
+        opacity: 0;
+      }
+      
+      .animate-slide-right {
+        animation: slideInRight var(--duration-slower) var(--ease-out-expo) forwards;
+        opacity: 0;
+      }
+      
+      .animate-scale-reveal {
+        animation: scaleReveal var(--duration-slow) var(--ease-out-expo) forwards;
+        opacity: 0;
+      }
+      
+      .animate-clip-reveal {
+        animation: clipReveal var(--duration-slower) var(--ease-in-out-circ) forwards;
+      }
+      
+      .animate-marquee {
+        animation: marquee 25s linear infinite;
+      }
+      
+      .animate-bounce-in {
+        animation: bounceIn var(--duration-normal) var(--ease-out-back) forwards;
+      }
+      
+      /* Stagger Delays */
+      .delay-100 { animation-delay: 100ms; }
+      .delay-200 { animation-delay: 200ms; }
+      .delay-300 { animation-delay: 300ms; }
+      .delay-400 { animation-delay: 400ms; }
+      .delay-500 { animation-delay: 500ms; }
+      .delay-600 { animation-delay: 600ms; }
+      .delay-700 { animation-delay: 700ms; }
+      .delay-800 { animation-delay: 800ms; }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         SCROLL-TRIGGERED ANIMATIONS
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity var(--duration-slow) var(--ease-out-expo),
+                    transform var(--duration-slow) var(--ease-out-expo);
+      }
+      
+      .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         HOVER EFFECTS
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      /* Magnetic Button Effect */
+      .btn-magnetic {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform var(--duration-fast) var(--ease-out-expo),
+                    box-shadow var(--duration-fast) var(--ease-out-expo);
+      }
+      
+      .btn-magnetic:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+      }
+      
+      .btn-magnetic:active {
+        transform: translateY(0);
+      }
+      
+      /* Underline Slide Effect */
+      .link-underline {
+        position: relative;
+        display: inline-block;
+      }
+      
+      .link-underline::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background-color: currentColor;
+        transition: width var(--duration-normal) var(--ease-out-expo);
+      }
+      
+      .link-underline:hover::after {
+        width: 100%;
+      }
+      
+      /* Image Zoom Container */
+      .img-zoom-container {
+        overflow: hidden;
+      }
+      
+      .img-zoom-container img {
+        transition: transform var(--duration-slow) var(--ease-out-expo);
+      }
+      
+      .img-zoom-container:hover img {
+        transform: scale(1.08);
+      }
+      
+      /* Card Lift Effect */
+      .card-lift {
+        transition: transform var(--duration-normal) var(--ease-out-expo),
+                    box-shadow var(--duration-normal) var(--ease-out-expo);
+      }
+      
+      .card-lift:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.2);
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         HEADER SCROLL STATE
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .header-scrolled {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         UTILITY CLASSES
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      /* Hide scrollbar */
       .no-scrollbar::-webkit-scrollbar {
         display: none;
       }
       .no-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
+      }
+      
+      /* Text Balance */
+      .text-balance {
+        text-wrap: balance;
+      }
+      
+      /* Selection Color */
+      ::selection {
+        background-color: var(--color-black);
+        color: var(--color-white);
+      }
+      
+      /* Gradient Text */
+      .gradient-text {
+        background: linear-gradient(135deg, var(--color-black) 0%, var(--color-gray-600) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      /* Border Glow on Focus */
+      input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--color-black) !important;
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         PRODUCT CARD ENHANCEMENTS
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .product-card-image {
+        transition: transform var(--duration-slow) var(--ease-out-expo),
+                    filter var(--duration-normal) ease;
+      }
+      
+      .product-card:hover .product-card-image {
+        transform: scale(1.05);
+      }
+      
+      .product-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.1) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity var(--duration-normal) ease;
+      }
+      
+      .product-card:hover .product-card-overlay {
+        opacity: 1;
+      }
+      
+      /* Floating Label Enhancement */
+      .floating-label {
+        backdrop-filter: blur(8px);
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid var(--color-black);
+        box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 1);
+        transition: transform 0.1s ease-out;
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         CART & OVERLAY ENHANCEMENTS
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .overlay-backdrop {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+      }
+      
+      .slide-panel {
+        transition: transform var(--duration-normal) var(--ease-out-expo);
+      }
+      
+      /* ═══════════════════════════════════════════════════════════════════
+         NEWSLETTER INPUT
+         ═══════════════════════════════════════════════════════════════════ */
+      
+      .newsletter-input {
+        position: relative;
+      }
+      
+      .newsletter-input::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background-color: var(--color-black);
+        transition: width var(--duration-normal) var(--ease-out-expo),
+                    left var(--duration-normal) var(--ease-out-expo);
+      }
+      
+      .newsletter-input:focus-within::after {
+        width: 100%;
+        left: 0;
       }
     </style>
   <script type="importmap">

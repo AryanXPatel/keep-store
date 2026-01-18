@@ -1,15 +1,39 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Product } from '../types';
+import { Eye } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
   onClick?: (product: Product) => void;
+  index?: number;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, index = 0 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  // Intersection Observer for scroll-triggered animation
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          // Add staggered delay based on index
+          setTimeout(() => {
+            setIsVisible(true);
+          }, (index % 4) * 100);
+        }
+      },
+      { threshold: 0.1, rootMargin: '50px' }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [index]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (cardRef.current) {
@@ -25,35 +49,70 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
     <div
       ref={cardRef}
       onClick={() => onClick && onClick(product)}
-      className="relative aspect-square border-r border-b border-black group overflow-hidden bg-white cursor-none"
+      className={`product-card relative aspect-square border-r border-b border-black group overflow-hidden bg-white cursor-none transition-all duration-700 ease-out ${isVisible
+          ? 'opacity-100 translate-y-0'
+          : 'opacity-0 translate-y-8'
+        }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onMouseMove={handleMouseMove}
     >
-      <div className="w-full h-full p-12 flex items-center justify-center">
+      {/* Product Image Container */}
+      <div className="w-full h-full p-8 md:p-12 flex items-center justify-center relative">
+        {/* Image with enhanced transitions */}
         <img
           src={product.image}
           alt={product.name}
-          className="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
+          className="product-card-image w-full h-full object-contain object-center"
           draggable={false}
         />
+
+        {/* Gradient Overlay on Hover */}
+        <div className="product-card-overlay"></div>
+
+        {/* Quick View Indicator */}
+        <div className={`absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 text-gray-600 transition-all duration-300 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+          }`}>
+          <Eye className="w-4 h-4" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Quick View</span>
+        </div>
       </div>
 
-      {/* Floating Label (Custom Cursor Follower) */}
+      {/* Corner Index Badge */}
+      <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <span className="text-[10px] text-gray-400 font-medium">
+          {String(product.id).padStart(2, '0')}
+        </span>
+      </div>
+
+      {/* Price Tag - Bottom Right */}
+      <div className={`absolute bottom-4 right-4 transition-all duration-300 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+        }`}>
+        <span className="text-sm font-bold">${product.price}</span>
+      </div>
+
+      {/* Floating Label (Custom Cursor Follower) - Enhanced */}
       {isHovered && (
         <div
-          className="absolute pointer-events-none z-10 bg-white border border-black px-3 py-1 whitespace-nowrap shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+          className="floating-label absolute pointer-events-none z-10 px-4 py-2 whitespace-nowrap"
           style={{
             left: `${cursorPos.x}px`,
             top: `${cursorPos.y}px`,
-            transform: 'translate(10px, 10px)', // Offset from cursor
+            transform: 'translate(12px, 12px)',
           }}
         >
-          <span className="text-xs font-bold uppercase tracking-widest text-black">
+          <span className="text-xs font-bold uppercase tracking-[0.15em] text-black block">
             {product.name}
+          </span>
+          <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+            {product.category}
           </span>
         </div>
       )}
+
+      {/* Border Highlight on Hover */}
+      <div className={`absolute inset-0 border-2 border-black pointer-events-none transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'
+        }`}></div>
     </div>
   );
 };

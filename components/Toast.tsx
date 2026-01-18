@@ -1,32 +1,38 @@
-import React, { useEffect } from 'react';
-import { Check } from 'lucide-react';
+import React from 'react';
+import { CheckCircle, X } from 'lucide-react';
 
 interface ToastProps {
-  message: string;
   isVisible: boolean;
+  message: string;
   onClose: () => void;
 }
 
-export const Toast: React.FC<ToastProps> = ({ message, isVisible, onClose }) => {
-  useEffect(() => {
+export const Toast: React.FC<ToastProps> = ({ isVisible, message, onClose }) => {
+  // Auto close after 3 seconds
+  React.useEffect(() => {
     if (isVisible) {
-      const timer = setTimeout(() => {
-        onClose();
-      }, 3000);
+      const timer = setTimeout(onClose, 3000);
       return () => clearTimeout(timer);
     }
   }, [isVisible, onClose]);
 
   return (
-    <div 
-      className={`fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-black text-white px-8 py-4 flex items-center gap-3 shadow-2xl z-[80] transition-all duration-500 ease-out ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
-      }`}
+    <div
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] transition-all duration-500 ${isVisible
+          ? 'opacity-100 translate-y-0'
+          : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
     >
-      <div className="bg-white rounded-full p-0.5">
-        <Check className="w-3 h-3 text-black" strokeWidth={4} />
+      <div className="flex items-center gap-3 px-5 py-3.5 bg-black text-white shadow-2xl rounded-full">
+        <CheckCircle className="w-4 h-4 text-green-400" strokeWidth={2} />
+        <span className="text-sm font-medium tracking-wide">{message}</span>
+        <button
+          onClick={onClose}
+          className="ml-2 p-1 hover:bg-white/10 rounded-full transition-colors"
+        >
+          <X className="w-3.5 h-3.5" strokeWidth={2} />
+        </button>
       </div>
-      <span className="text-xs font-bold uppercase tracking-widest">{message}</span>
     </div>
   );
 };
