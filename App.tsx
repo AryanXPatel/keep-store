@@ -11,27 +11,43 @@ import { Auth } from './components/Auth';
 import { Home } from './components/Home';
 import { FAQ } from './components/FAQ';
 import { Shipping, Terms, Privacy } from './components/SupportPages';
-import { Footer } from './components/Footer'; // Import Footer for pages that need it independently if necessary
+import { Footer } from './components/Footer';
 import { Toast } from './components/Toast';
+import { QuickView } from './components/QuickView';
+import { Wishlist } from './components/Wishlist';
+import { WishlistProvider, useWishlist } from './components/WishlistContext';
+import { Checkout } from './components/Checkout';
+import { OrderConfirmation } from './components/OrderConfirmation';
+import { LookbookPage } from './components/LookbookPage';
 import { Product, CartItem } from './types';
 import { PRODUCTS } from './data/products';
 
-type ViewState = 'home' | 'product' | 'catalog' | 'faq' | 'shipping' | 'terms' | 'privacy';
+type ViewState = 'home' | 'product' | 'catalog' | 'faq' | 'shipping' | 'terms' | 'privacy' | 'lookbook' | 'checkout' | 'confirmation';
 
-const App: React.FC = () => {
+// Inner App component that uses wishlist context
+const AppContent: React.FC = () => {
   // Navigation State
   const [view, setView] = useState<ViewState>('home');
   const [selectedProduct, setSelectedProduct] = useState<Product>(PRODUCTS[0]);
+  const [orderNumber, setOrderNumber] = useState<string>('');
 
   // UI State
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [toast, setToast] = useState<{ visible: boolean; message: string }>({ visible: false, message: '' });
-  
+
+  // QuickView State
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
+
   // Cart Data State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  // Wishlist Context
+  const { wishlist, isInWishlist, toggleWishlist } = useWishlist();
 
   // Handlers
   const handleProductClick = (product: Product) => {
@@ -40,21 +56,27 @@ const App: React.FC = () => {
     window.scrollTo(0, 0);
   };
 
+  const handleQuickView = (product: Product) => {
+    setQuickViewProduct(product);
+    setIsQuickViewOpen(true);
+  };
+
   const handleGoHome = () => {
     setView('home');
     window.scrollTo(0, 0);
   };
 
   const handleNavigate = (page: string) => {
-    // Simple mapping string to view state
-    switch(page) {
-        case 'home': setView('home'); break;
-        case 'catalog': setView('catalog'); break;
-        case 'faq': setView('faq'); break;
-        case 'shipping': setView('shipping'); break;
-        case 'terms': setView('terms'); break;
-        case 'privacy': setView('privacy'); break;
-        default: setView('home');
+    switch (page) {
+      case 'home': setView('home'); break;
+      case 'catalog': setView('catalog'); break;
+      case 'faq': setView('faq'); break;
+      case 'shipping': setView('shipping'); break;
+      case 'terms': setView('terms'); break;
+      case 'privacy': setView('privacy'); break;
+      case 'lookbook': setView('lookbook'); break;
+      case 'checkout': setView('checkout'); break;
+      default: setView('home');
     }
     window.scrollTo(0, 0);
   };
@@ -67,8 +89,8 @@ const App: React.FC = () => {
     setCartItems(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
-        return prev.map(item => 
-          item.id === product.id 
+        return prev.map(item =>
+          item.id === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -79,7 +101,7 @@ const App: React.FC = () => {
   };
 
   const handleUpdateQuantity = (id: number, delta: number) => {
-    setCartItems(prev => 
+    setCartItems(prev =>
       prev.map(item => {
         if (item.id === id) {
           const newQuantity = Math.max(1, item.quantity + delta);
@@ -94,54 +116,108 @@ const App: React.FC = () => {
     setCartItems(prev => prev.filter(item => item.id !== id));
   };
 
+  const handleToggleWishlist = (product: Product) => {
+    toggleWishlist(product);
+    if (!isInWishlist(product.id)) {
+      showToast(`Added ${product.name} to wishlist`);
+    }
+  };
+
   const renderContent = () => {
-    switch(view) {
+    switch (view) {
       case 'home':
         return (
-          <Home 
-            products={PRODUCTS} 
-            onProductClick={handleProductClick} 
+          <Home
+            products={PRODUCTS}
+            onProductClick={handleProductClick}
             onNavigateCatalog={() => handleNavigate('catalog')}
             onNavigate={handleNavigate}
+            onQuickView={handleQuickView}
+            isInWishlist={isInWishlist}
+            onToggleWishlist={handleToggleWishlist}
           />
         );
       case 'catalog':
-        return <Catalog onProductClick={handleProductClick} />;
+        return (
+          <>
+            <Catalog
+              onProductClick={handleProductClick}
+              onQuickView={handleQuickView}
+              isInWishlist={isInWishlist}
+              onToggleWishlist={handleToggleWishlist}
+            />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
       case 'product':
         return (
-          <ProductPage 
-            product={selectedProduct} 
-            onAddToCart={handleAddToCart}
-            onProductClick={handleProductClick}
-          />
+          <>
+            <ProductPage
+              product={selectedProduct}
+              onAddToCart={handleAddToCart}
+              onProductClick={handleProductClick}
+              isInWishlist={isInWishlist(selectedProduct.id)}
+              onToggleWishlist={() => handleToggleWishlist(selectedProduct)}
+            />
+            <Footer onNavigate={handleNavigate} />
+          </>
         );
       case 'faq':
         return (
-            <>
-                <FAQ />
-                <Footer onNavigate={handleNavigate} />
-            </>
+          <>
+            <FAQ />
+            <Footer onNavigate={handleNavigate} />
+          </>
         );
       case 'shipping':
         return (
-            <>
-                <Shipping />
-                <Footer onNavigate={handleNavigate} />
-            </>
+          <>
+            <Shipping />
+            <Footer onNavigate={handleNavigate} />
+          </>
         );
       case 'terms':
         return (
-            <>
-                <Terms />
-                <Footer onNavigate={handleNavigate} />
-            </>
+          <>
+            <Terms />
+            <Footer onNavigate={handleNavigate} />
+          </>
         );
       case 'privacy':
         return (
-            <>
-                <Privacy />
-                <Footer onNavigate={handleNavigate} />
-            </>
+          <>
+            <Privacy />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
+      case 'lookbook':
+        return (
+          <>
+            <LookbookPage
+              onProductClick={handleProductClick}
+              onNavigate={handleNavigate}
+            />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
+      case 'checkout':
+        return (
+          <Checkout
+            items={cartItems}
+            onBack={() => setIsCartOpen(true)}
+            onComplete={(orderNum) => {
+              setOrderNumber(orderNum);
+              setCartItems([]);
+              setView('confirmation');
+            }}
+          />
+        );
+      case 'confirmation':
+        return (
+          <OrderConfirmation
+            orderNumber={orderNumber}
+            onContinueShopping={handleGoHome}
+          />
         );
       default:
         return <Grid products={PRODUCTS} onProductClick={handleProductClick} />;
@@ -151,52 +227,84 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-white text-black flex flex-col relative">
       <AnnouncementBar />
-      <Header 
+      <Header
         onOpenCart={() => setIsCartOpen(true)}
         onOpenMenu={() => setIsMenuOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenWishlist={() => setIsWishlistOpen(true)}
         cartCount={cartItems.reduce((acc, item) => acc + item.quantity, 0)}
+        wishlistCount={wishlist.length}
         onGoHome={handleGoHome}
       />
-      
+
       {renderContent()}
 
-      <Cart 
-        isOpen={isCartOpen} 
+      <Cart
+        isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
+        onCheckout={() => {
+          setIsCartOpen(false);
+          handleNavigate('checkout');
+        }}
+      />
+
+      <Wishlist
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        onAddToCart={handleAddToCart}
+        onProductClick={handleProductClick}
+      />
+
+      <QuickView
+        isOpen={isQuickViewOpen}
+        onClose={() => setIsQuickViewOpen(false)}
+        product={quickViewProduct}
+        onAddToCart={handleAddToCart}
+        onViewDetails={handleProductClick}
+        isInWishlist={quickViewProduct ? isInWishlist(quickViewProduct.id) : false}
+        onToggleWishlist={handleToggleWishlist}
       />
 
       <Menu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         onNavigate={(newView) => {
-            if (newView === 'home' || newView === 'catalog') {
-                handleNavigate(newView);
-            }
+          if (newView === 'home' || newView === 'catalog' || newView === 'lookbook') {
+            handleNavigate(newView);
+          }
         }}
       />
 
-      <Search 
+      <Search
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onProductClick={handleProductClick}
       />
 
-      <Auth 
+      <Auth
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
       />
 
-      <Toast 
-        isVisible={toast.visible} 
-        message={toast.message} 
-        onClose={() => setToast(prev => ({ ...prev, visible: false }))} 
+      <Toast
+        isVisible={toast.visible}
+        message={toast.message}
+        onClose={() => setToast(prev => ({ ...prev, visible: false }))}
       />
     </div>
+  );
+};
+
+// Main App wrapped with WishlistProvider
+const App: React.FC = () => {
+  return (
+    <WishlistProvider>
+      <AppContent />
+    </WishlistProvider>
   );
 };
 

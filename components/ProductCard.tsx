@@ -1,14 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Product } from '../types';
-import { Eye } from 'lucide-react';
+import { Eye, Heart } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
   onClick?: (product: Product) => void;
+  onQuickView?: (product: Product) => void;
   index?: number;
+  isInWishlist?: boolean;
+  onToggleWishlist?: (product: Product) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, index = 0 }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  onClick,
+  onQuickView,
+  index = 0,
+  isInWishlist = false,
+  onToggleWishlist
+}) => {
   const [isHovered, setIsHovered] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
   const [isVisible, setIsVisible] = useState(false);
@@ -45,18 +55,57 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, inde
     }
   };
 
+  const handleQuickViewClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onQuickView) onQuickView(product);
+  };
+
+  const handleWishlistClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onToggleWishlist) onToggleWishlist(product);
+  };
+
   return (
     <div
       ref={cardRef}
       onClick={() => onClick && onClick(product)}
       className={`product-card relative aspect-square border-r border-b border-black group overflow-hidden bg-white cursor-none transition-all duration-700 ease-out ${isVisible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-8'
+        ? 'opacity-100 translate-y-0'
+        : 'opacity-0 translate-y-8'
         }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onMouseMove={handleMouseMove}
     >
+      {/* Wishlist Heart Button */}
+      {onToggleWishlist && (
+        <button
+          onClick={handleWishlistClick}
+          className={`absolute top-4 right-4 z-20 w-10 h-10 flex items-center justify-center bg-white/90 backdrop-blur-sm border transition-all duration-300 hover:scale-110 ${isInWishlist
+              ? 'border-red-200 bg-red-50'
+              : 'border-gray-200 opacity-0 group-hover:opacity-100'
+            }`}
+        >
+          <Heart
+            className={`w-5 h-5 transition-colors ${isInWishlist ? 'fill-red-500 text-red-500' : 'text-gray-600 hover:text-red-500'
+              }`}
+            strokeWidth={1.5}
+          />
+        </button>
+      )}
+
+      {/* Stock Badge */}
+      {product.stock === 'low_stock' && (
+        <div className="absolute top-4 left-4 z-20 px-2 py-1 bg-orange-500 text-white text-[9px] font-bold uppercase tracking-wider">
+          Low Stock
+        </div>
+      )}
+      {product.stock === 'out_of_stock' && (
+        <div className="absolute top-4 left-4 z-20 px-2 py-1 bg-red-500 text-white text-[9px] font-bold uppercase tracking-wider">
+          Sold Out
+        </div>
+      )}
+
       {/* Product Image Container */}
       <div className="w-full h-full p-8 md:p-12 flex items-center justify-center relative">
         {/* Image with enhanced transitions */}
@@ -71,15 +120,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, inde
         <div className="product-card-overlay"></div>
 
         {/* Quick View Indicator */}
-        <div className={`absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 text-gray-600 transition-all duration-300 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-          }`}>
+        <button
+          onClick={handleQuickViewClick}
+          className={`absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 bg-white/95 backdrop-blur-sm border border-black text-gray-800 transition-all duration-300 hover:bg-black hover:text-white ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+            }`}
+        >
           <Eye className="w-4 h-4" strokeWidth={1.5} />
           <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Quick View</span>
-        </div>
+        </button>
       </div>
 
       {/* Corner Index Badge */}
-      <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <div className={`absolute top-4 left-4 transition-opacity duration-300 ${product.stock ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'}`}>
         <span className="text-[10px] text-gray-400 font-medium">
           {String(product.id).padStart(2, '0')}
         </span>

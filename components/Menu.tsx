@@ -4,19 +4,20 @@ import { X, ChevronRight } from 'lucide-react';
 interface MenuProps {
   isOpen: boolean;
   onClose: () => void;
-  onNavigate: (view: 'home' | 'catalog') => void;
+  onNavigate: (view: 'home' | 'catalog' | 'lookbook') => void;
 }
 
 export const Menu: React.FC<MenuProps> = ({ isOpen, onClose, onNavigate }) => {
   const menuItems = [
     { label: 'Shop All', view: 'catalog' as const, tag: 'New' },
     { label: 'New Arrivals', view: 'catalog' as const },
+    { label: 'Collections', view: 'lookbook' as const, tag: 'Featured' },
     { label: 'Best Sellers', view: 'catalog' as const },
     { label: 'Accessories', view: 'catalog' as const },
     { label: 'Sale', view: 'catalog' as const, tag: '30% Off' },
   ];
 
-  const handleNavigate = (view: 'home' | 'catalog') => {
+  const handleNavigate = (view: 'home' | 'catalog' | 'lookbook') => {
     onNavigate(view);
     onClose();
   };

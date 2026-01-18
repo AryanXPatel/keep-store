@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, User, Search, ShoppingBag } from 'lucide-react';
+import { Menu, User, Search, ShoppingBag, Heart } from 'lucide-react';
 
 interface HeaderProps {
   onOpenCart: () => void;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
   onOpenAuth: () => void;
+  onOpenWishlist: () => void;
   cartCount: number;
+  wishlistCount: number;
   onGoHome: () => void;
 }
 
@@ -15,7 +17,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenMenu,
   onOpenSearch,
   onOpenAuth,
+  onOpenWishlist,
   cartCount,
+  wishlistCount,
   onGoHome
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -31,8 +35,8 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       className={`sticky top-0 z-40 border-b border-black transition-all duration-500 ease-out ${isScrolled
-          ? 'bg-white/90 backdrop-blur-xl shadow-sm'
-          : 'bg-white'
+        ? 'bg-white/90 backdrop-blur-xl shadow-sm'
+        : 'bg-white'
         }`}
     >
       <div className="flex justify-between items-center h-16 px-6">
@@ -92,6 +96,26 @@ export const Header: React.FC<HeaderProps> = ({
               strokeWidth={1.5}
             />
             <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
+          </button>
+
+          {/* Wishlist Icon */}
+          <button
+            onClick={onOpenWishlist}
+            className="p-3 group relative"
+            aria-label={`Wishlist with ${wishlistCount} items`}
+          >
+            <Heart
+              className="w-5 h-5 stroke-black transition-all duration-300 group-hover:scale-110"
+              strokeWidth={1.5}
+            />
+            <span className="absolute inset-0 rounded-full bg-black/5 scale-0 group-hover:scale-100 transition-transform duration-300"></span>
+
+            {/* Wishlist count badge */}
+            {wishlistCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-bold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center animate-bounce-in">
+                {wishlistCount > 9 ? '9+' : wishlistCount}
+              </span>
+            )}
           </button>
 
           {/* Cart Icon with count badge */}

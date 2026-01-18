@@ -8,6 +8,7 @@ interface CartProps {
   items: CartItem[];
   onUpdateQuantity: (id: number, delta: number) => void;
   onRemoveItem: (id: number) => void;
+  onCheckout?: () => void;
 }
 
 export const Cart: React.FC<CartProps> = ({
@@ -15,7 +16,8 @@ export const Cart: React.FC<CartProps> = ({
   onClose,
   items,
   onUpdateQuantity,
-  onRemoveItem
+  onRemoveItem,
+  onCheckout
 }) => {
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const FREE_SHIPPING_THRESHOLD = 250;
@@ -168,7 +170,10 @@ export const Cart: React.FC<CartProps> = ({
             </p>
 
             {/* Checkout Button */}
-            <button className="group w-full h-14 bg-black text-white flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] btn-magnetic overflow-hidden relative">
+            <button
+              onClick={onCheckout}
+              className="group w-full h-14 bg-black text-white flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] btn-magnetic overflow-hidden relative"
+            >
               <span className="absolute inset-0 bg-gradient-to-r from-gray-900 to-black"></span>
               <span className="absolute inset-0 bg-white opacity-0 group-hover:opacity-5 transition-opacity duration-300"></span>
               <span className="relative flex items-center gap-3">

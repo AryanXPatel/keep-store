@@ -5,9 +5,18 @@ import { Product } from '../types';
 interface GridProps {
   products: Product[];
   onProductClick: (product: Product) => void;
+  onQuickView?: (product: Product) => void;
+  isInWishlist?: (id: number) => boolean;
+  onToggleWishlist?: (product: Product) => void;
 }
 
-export const Grid: React.FC<GridProps> = ({ products, onProductClick }) => {
+export const Grid: React.FC<GridProps> = ({
+  products,
+  onProductClick,
+  onQuickView,
+  isInWishlist,
+  onToggleWishlist
+}) => {
   return (
     <div className="w-full border-t border-l border-black">
       {/* 
@@ -22,7 +31,10 @@ export const Grid: React.FC<GridProps> = ({ products, onProductClick }) => {
             key={product.id}
             product={product}
             onClick={onProductClick}
+            onQuickView={onQuickView}
             index={index}
+            isInWishlist={isInWishlist ? isInWishlist(product.id) : false}
+            onToggleWishlist={onToggleWishlist}
           />
         ))}
       </div>
@@ -34,7 +46,7 @@ export const Grid: React.FC<GridProps> = ({ products, onProductClick }) => {
           <p className="text-[10px] font-bold tracking-[0.3em] text-gray-400 uppercase">End of Collection</p>
           <div className="w-12 h-[1px] bg-gray-200"></div>
         </div>
-        <p className="text-xs text-gray-400">8 pieces</p>
+        <p className="text-xs text-gray-400">{products.length} pieces</p>
       </div>
     </div>
   );

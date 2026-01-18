@@ -10,9 +10,20 @@ interface HomeProps {
   onProductClick: (product: Product) => void;
   onNavigateCatalog: () => void;
   onNavigate: (page: string) => void;
+  onQuickView?: (product: Product) => void;
+  isInWishlist?: (id: number) => boolean;
+  onToggleWishlist?: (product: Product) => void;
 }
 
-export const Home: React.FC<HomeProps> = ({ products, onProductClick, onNavigateCatalog, onNavigate }) => {
+export const Home: React.FC<HomeProps> = ({
+  products,
+  onProductClick,
+  onNavigateCatalog,
+  onNavigate,
+  onQuickView,
+  isInWishlist,
+  onToggleWishlist
+}) => {
   return (
     <div className="flex flex-col w-full">
       <Hero onShopNow={onNavigateCatalog} />
@@ -26,7 +37,13 @@ export const Home: React.FC<HomeProps> = ({ products, onProductClick, onNavigate
         </div>
       </div>
 
-      <Grid products={products} onProductClick={onProductClick} />
+      <Grid
+        products={products}
+        onProductClick={onProductClick}
+        onQuickView={onQuickView}
+        isInWishlist={isInWishlist}
+        onToggleWishlist={onToggleWishlist}
+      />
 
       <Newsletter />
       <Footer onNavigate={onNavigate} />
