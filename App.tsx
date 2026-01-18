@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { Header } from './components/Header';
 import { Grid } from './components/Grid';
@@ -19,10 +19,34 @@ import { WishlistProvider, useWishlist } from './components/WishlistContext';
 import { Checkout } from './components/Checkout';
 import { OrderConfirmation } from './components/OrderConfirmation';
 import { LookbookPage } from './components/LookbookPage';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
+import { StoreLocatorPage } from './components/StoreLocatorPage';
 import { Product, CartItem } from './types';
 import { PRODUCTS } from './data/products';
 
-type ViewState = 'home' | 'product' | 'catalog' | 'faq' | 'shipping' | 'terms' | 'privacy' | 'lookbook' | 'checkout' | 'confirmation';
+type ViewState =
+  | 'home'
+  | 'product'
+  | 'catalog'
+  | 'catalog-tops'
+  | 'catalog-bottoms'
+  | 'catalog-outerwear'
+  | 'catalog-footwear'
+  | 'catalog-accessories'
+  | 'new-arrivals'
+  | 'best-sellers'
+  | 'sale'
+  | 'faq'
+  | 'shipping'
+  | 'terms'
+  | 'privacy'
+  | 'lookbook'
+  | 'checkout'
+  | 'confirmation'
+  | 'about'
+  | 'contact'
+  | 'stores';
 
 // Inner App component that uses wishlist context
 const AppContent: React.FC = () => {
@@ -67,16 +91,17 @@ const AppContent: React.FC = () => {
   };
 
   const handleNavigate = (page: string) => {
-    switch (page) {
-      case 'home': setView('home'); break;
-      case 'catalog': setView('catalog'); break;
-      case 'faq': setView('faq'); break;
-      case 'shipping': setView('shipping'); break;
-      case 'terms': setView('terms'); break;
-      case 'privacy': setView('privacy'); break;
-      case 'lookbook': setView('lookbook'); break;
-      case 'checkout': setView('checkout'); break;
-      default: setView('home');
+    const validViews: ViewState[] = [
+      'home', 'catalog', 'catalog-tops', 'catalog-bottoms', 'catalog-outerwear',
+      'catalog-footwear', 'catalog-accessories', 'new-arrivals', 'best-sellers',
+      'sale', 'faq', 'shipping', 'terms', 'privacy', 'lookbook', 'checkout',
+      'about', 'contact', 'stores'
+    ];
+
+    if (validViews.includes(page as ViewState)) {
+      setView(page as ViewState);
+    } else {
+      setView('home');
     }
     window.scrollTo(0, 0);
   };
@@ -123,6 +148,54 @@ const AppContent: React.FC = () => {
     }
   };
 
+  // Get catalog filter based on current view
+  const getCatalogFilter = (): { category?: string; isNew?: boolean; isBestSeller?: boolean; isSale?: boolean } => {
+    switch (view) {
+      case 'catalog-tops':
+        return { category: 'Tops' };
+      case 'catalog-bottoms':
+        return { category: 'Bottoms' };
+      case 'catalog-outerwear':
+        return { category: 'Outerwear' };
+      case 'catalog-footwear':
+        return { category: 'Footwear' };
+      case 'catalog-accessories':
+        return { category: 'Accessories' };
+      case 'new-arrivals':
+        return { isNew: true };
+      case 'best-sellers':
+        return { isBestSeller: true };
+      case 'sale':
+        return { isSale: true };
+      default:
+        return {};
+    }
+  };
+
+  // Get catalog title based on current view
+  const getCatalogTitle = (): string => {
+    switch (view) {
+      case 'catalog-tops':
+        return 'Tops';
+      case 'catalog-bottoms':
+        return 'Bottoms';
+      case 'catalog-outerwear':
+        return 'Outerwear';
+      case 'catalog-footwear':
+        return 'Footwear';
+      case 'catalog-accessories':
+        return 'Accessories';
+      case 'new-arrivals':
+        return 'New Arrivals';
+      case 'best-sellers':
+        return 'Best Sellers';
+      case 'sale':
+        return 'Sale';
+      default:
+        return 'All Products';
+    }
+  };
+
   const renderContent = () => {
     switch (view) {
       case 'home':
@@ -138,6 +211,14 @@ const AppContent: React.FC = () => {
           />
         );
       case 'catalog':
+      case 'catalog-tops':
+      case 'catalog-bottoms':
+      case 'catalog-outerwear':
+      case 'catalog-footwear':
+      case 'catalog-accessories':
+      case 'new-arrivals':
+      case 'best-sellers':
+      case 'sale':
         return (
           <>
             <Catalog
@@ -145,6 +226,8 @@ const AppContent: React.FC = () => {
               onQuickView={handleQuickView}
               isInWishlist={isInWishlist}
               onToggleWishlist={handleToggleWishlist}
+              initialFilter={getCatalogFilter()}
+              title={getCatalogTitle()}
             />
             <Footer onNavigate={handleNavigate} />
           </>
@@ -197,6 +280,27 @@ const AppContent: React.FC = () => {
               onProductClick={handleProductClick}
               onNavigate={handleNavigate}
             />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
+      case 'about':
+        return (
+          <>
+            <AboutPage onNavigate={handleNavigate} />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
+      case 'contact':
+        return (
+          <>
+            <ContactPage onNavigate={handleNavigate} />
+            <Footer onNavigate={handleNavigate} />
+          </>
+        );
+      case 'stores':
+        return (
+          <>
+            <StoreLocatorPage onNavigate={handleNavigate} />
             <Footer onNavigate={handleNavigate} />
           </>
         );
@@ -272,11 +376,7 @@ const AppContent: React.FC = () => {
       <Menu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        onNavigate={(newView) => {
-          if (newView === 'home' || newView === 'catalog' || newView === 'lookbook') {
-            handleNavigate(newView);
-          }
-        }}
+        onNavigate={handleNavigate}
       />
 
       <Search
